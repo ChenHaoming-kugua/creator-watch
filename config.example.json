@@ -1,0 +1,23 @@
+{
+  "interval_minutes": 10,
+  "jitter": true,
+  "notify": {
+    "bark": "",
+    "serverchan": "",
+    "feishu": "",
+    "wecom": "",
+    "telegram_token": "",
+    "telegram_chat": "",
+    "pushplus": "",
+    "wxpusher_app": "",
+    "wxpusher_uid": "",
+    "wxpusher_topic": "",
+    "wecom_corpid": "",
+    "wecom_secret": "",
+    "wecom_agentid": "",
+    "wecom_touser": "",
+    "clawbot_on": false,
+    "clawbot_account": ""
+  },
+  "subs": []
+}

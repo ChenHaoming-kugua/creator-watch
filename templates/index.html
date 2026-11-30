@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CreatorWatch · 博主更新提醒</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#141c2b; --card2:#1a2437; --line:#26324a;
+    --txt:#e8eef8; --sub:#8fa0bd; --gold:#d8b36a; --green:#3fb27f; --red:#e2585f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0b1220,#0e1626 60%,#0b1220);color:var(--txt);
+       font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.5px}
+  h1 span{color:var(--gold)}
+  .sub{color:var(--sub);font-size:13px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px;color:var(--gold);font-weight:600;letter-spacing:.5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input,select{background:var(--card2);border:1px solid var(--line);color:var(--txt);
+       border-radius:9px;padding:9px 11px;font-size:14px;outline:none;min-width:0}
+  input:focus,select:focus{border-color:var(--gold)}
+  input::placeholder{color:#61708c}
+  .grow{flex:1}
+  button{background:var(--gold);color:#1a1200;border:0;border-radius:9px;padding:9px 16px;
+       font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:500}
+  button.danger{background:transparent;border:1px solid #4b2a32;color:#ec8b90}
+  button:hover{filter:brightness(1.06)}
+  .hint{color:var(--sub);font-size:12px;margin-top:6px}
+  .sub-item{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid var(--line)}
+  .sub-item:last-child{border-bottom:0}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--green);flex:0 0 auto}
+  .dot.off{background:#5a6982}
+  .dot.err{background:var(--red)}
+  .meta{flex:1;min-width:0}
+  .nm{font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center}
+  .tag{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--sub);font-weight:400}
+  .ln{color:var(--sub);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .err{color:#ec8b90}
+  .acts{display:flex;gap:6px}
+  .acts button{padding:6px 10px;font-size:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:720px){.grid2{grid-template-columns:1fr}}
+  .log{max-height:260px;overflow:auto;font-size:12px;color:var(--sub);background:#0d1422;
+       border:1px solid var(--line);border-radius:10px;padding:10px;white-space:pre-wrap}
+  .log .warn{color:#e8b96a}.log .error{color:#ec8b90}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#1b2a44;
+       border:1px solid var(--gold);color:var(--txt);padding:10px 18px;border-radius:10px;display:none;font-size:13px}
+  label{font-size:12px;color:var(--sub);display:block;margin-bottom:4px}
+  .card.acc{padding:0}
+  .acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;
+       padding:16px 18px;color:var(--gold);font-size:15px;font-weight:600;letter-spacing:.5px}
+  .acc summary::-webkit-details-marker{display:none}
+  .acc-arrow{color:var(--sub);font-size:12px;transition:transform .15s;display:inline-block}
+  .acc[open] .acc-arrow{transform:rotate(90deg)}
+  .acc-state{margin-left:auto;font-size:12px;font-weight:400;color:var(--sub);letter-spacing:0}
+  .acc-body{padding:2px 18px 18px}
+  .acc-body h3{font-size:13px;color:var(--txt);margin:14px 0 8px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CreatorWatch · <span>博主更新提醒</span></h1>
+  <div class="sub">B站 / 抖音，只盯你选的博主；有更新就推到你手机上</div>
+
+  <div class="card">
+    <h2>添加博主</h2>
+    <div class="row">
+      <select id="platform" style="flex:0 0 120px">
+        <option value="bilibili">B站</option>
+        <option value="douyin">抖音</option>
+        <option value="xiaohongshu">小红书</option>
+        <option value="mock">示例源</option>
+      </select>
+      <input id="input" class="grow" placeholder="粘贴主页链接：space.bilibili.com/123456、douyin.com/user/MS4...、xiaohongshu.com/user/profile/..." />
+      <input id="nick" style="flex:0 0 150px" placeholder="备注名（可留空）" />
+      <button onclick="addSub()">添加</button>
+    </div>
+    <div class="hint">B站填 UID 或空间链接即可；抖音、小红书要先点下面「登录 B站 / 抖音 / 小红书」，扫码登录一次再填主页链接（顺手登个 B站 账号能明显少被风控）。</div>
+  </div>
+
+  <div class="card">
+    <h2>订阅列表 <span style="color:var(--sub);font-weight:400;font-size:12px" id="cnt"></span></h2>
+    <div id="list"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="ghost" onclick="checkAll()">立即检查全部</button>
+      <button class="ghost" onclick="loginBrowser()">登录 B站 / 抖音 / 小红书</button>
+    </div>
+  </div>
+
+  <details class="card acc" id="accNotify">
+    <summary>
+      <span class="acc-arrow">▶</span>
+      <span>通知通道</span>
+      <span class="acc-state" id="notifyState">未配置</span>
+    </summary>
+    <div class="acc-body">
+      <h3>微信 ClawBot（本机已绑定）</h3>
+      <div class="row" style="align-items:center;gap:12px;margin-bottom:10px">
+        <label class="chk"><input type="checkbox" id="n_clawbot_on" /> 新作品推送到微信 ClawBot</label>
+        <div style="flex:0 0 260px"><input id="n_clawbot_account" style="width:100%" placeholder="账号ID（留空=自动用第一个）" /></div>
+      </div>
+      <div class="hint" style="margin:0 0 12px">给你微信里那个「微信ClawBot」聊天推送；前提是你最近给它发过一句话（微信要这个上下文凭证），久没互动就再发一句。</div>
+
+      <h3>微信</h3>
+      <div class="hint" style="margin:0 0 10px">三种任选其一：PushPlus / WxPusher 最省事，扫码关注公众号即可在微信里收；企业微信应用适合公司号。</div>
+      <div class="grid2">
+        <div><label>PushPlus token</label><input id="n_pushplus" style="width:100%" placeholder="pushplus.plus 登录后复制的 token" /></div>
+        <div><label>WxPusher appToken</label><input id="n_wxpusher_app" style="width:100%" placeholder="AT_xxxx（应用管理里创建）" /></div>
+        <div><label>WxPusher UID（逗号分隔，可留空）</label><input id="n_wxpusher_uid" style="width:100%" placeholder="UID_xxxx" /></div>
+        <div><label>WxPusher 主题ID（可留空）</label><input id="n_wxpusher_topic" style="width:100%" placeholder="123" /></div>
+        <div><label>企业微信 corpId</label><input id="n_wecom_corpid" style="width:100%" placeholder="ww..." /></div>
+        <div><label>企业微信应用 Secret</label><input id="n_wecom_secret" style="width:100%" placeholder="应用详情里的 Secret" /></div>
+        <div><label>企业微信 AgentId</label><input id="n_wecom_agentid" style="width:100%" placeholder="1000002" /></div>
+        <div><label>企业微信 接收人（默认 @all）</label><input id="n_wecom_touser" style="width:100%" placeholder="@all 或 用户账号" /></div>
+      </div>
+      <div class="hint">PushPlus：pushplus.plus 微信扫码登录 → 一对一发送里复制 token；WxPusher：wxpusher.zjiecode.com 建应用后扫码关注，拿 appToken 和 UID。</div>
+
+      <h3>其它</h3>
+      <div class="grid2">
+        <div><label>Bark（iPhone）</label><input id="n_bark" class="grow" style="width:100%" placeholder="https://api.day.app/你的key" /></div>
+        <div><label>Server酱 SendKey</label><input id="n_serverchan" style="width:100%" placeholder="SCT..." /></div>
+        <div><label>飞书群机器人 webhook</label><input id="n_feishu" style="width:100%" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." /></div>
+        <div><label>企业微信群机器人 webhook</label><input id="n_wecom" style="width:100%" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." /></div>
+        <div><label>Telegram Bot Token</label><input id="n_telegram_token" style="width:100%" placeholder="123456:ABC..." /></div>
+        <div><label>Telegram Chat ID</label><input id="n_telegram_chat" style="width:100%" placeholder="123456789" /></div>
+      </div>
+      <div class="hint">填哪个就推哪个，可以只填一个。</div>
+    </div>
+  </details>
+
+  <div class="card">
+    <div class="row" style="align-items:flex-end">
+      <div style="flex:0 0 190px"><label>检查间隔（分钟）</label><input id="interval" type="number" min="1" value="10" style="width:100%" /></div>
+      <div style="flex:0 0 190px"><label>随机抖动</label>
+        <select id="jitter" style="width:100%"><option value="1">开（更像真人，防封）</option><option value="0">关</option></select></div>
+      <button onclick="saveSettings()">保存</button>
+      <button class="ghost" onclick="testNotify()">发一条测试</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>运行日志</h2>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const KEYS = ['bark','serverchan','feishu','wecom','telegram_token','telegram_chat',
+              'pushplus','wxpusher_app','wxpusher_uid','wxpusher_topic',
+              'wecom_corpid','wecom_secret','wecom_agentid','wecom_touser','clawbot_account'];
+let state = null;
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.style.display='block';
+  clearTimeout(window._tt); window._tt = setTimeout(()=>t.style.display='none', 2600);
+}
+function fmt(ts){
+  if(!ts) return '—';
+  const d = new Date(ts*1000);
+  const p = n => String(n).padStart(2,'0');
+  return `${d.getMonth()+1}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+async function jget(u){ const r = await fetch(u); return r.json(); }
+async function jpost(u, body){
+  const r = await fetch(u, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
+  return r.json();
+}
+
+function render(){
+  if(!state) return;
+  const list = $('#list');
+  if(!state.subs.length){ list.innerHTML = '<div class="hint">还没有订阅，先添加一个博主。</div>'; }
+  else {
+    list.innerHTML = state.subs.map(s => {
+      const cls = !s.enabled ? 'off' : (s.error ? 'err' : '');
+      const plat = s.platform === 'bilibili' ? 'B站' : (s.platform === 'douyin' ? '抖音' : (s.platform === 'xiaohongshu' ? '小红书' : '示例'));
+      return `<div class="sub-item">
+        <div class="dot ${cls}"></div>
+        <div class="meta">
+          <div class="nm">${esc(s.name)} <span class="tag">${plat}</span>${s.baseline?'':'<span class="tag">初始化中</span>'}
+            ${s.url?`<a class="tag" href="${esc(s.url)}" target="_blank" rel="noreferrer" style="text-decoration:none">主页</a>`:''}</div>
+          <div class="ln">上次检查 ${fmt(s.last_check)} · 最近更新 ${fmt(s.last_new)}${s.last_new_title?' · '+esc(s.last_new_title):''}</div>
+          ${s.error?`<div class="ln err">${esc(s.error)}</div>`:''}
+        </div>
+        <div class="acts">
+          <button class="ghost" onclick="toggle('${s.id}')">${s.enabled?'暂停':'启用'}</button>
+          <button class="ghost" onclick="checkOne('${s.id}')">检查</button>
+          <button class="danger" onclick="delSub('${s.id}')">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  $('#cnt').textContent = `（${state.subs.length} 个）`;
+  const st = state.settings;
+  const n0 = st.notify || {};
+  const parts = [];
+  if (n0.clawbot_on) parts.push('微信 ClawBot');
+  if (n0.pushplus) parts.push('PushPlus');
+  if (n0.wxpusher_app) parts.push('WxPusher');
+  if (n0.wecom_corpid && n0.wecom_secret) parts.push('企业微信应用');
+  if (n0.bark) parts.push('Bark');
+  if (n0.serverchan) parts.push('Server酱');
+  if (n0.feishu) parts.push('飞书');
+  if (n0.wecom) parts.push('企业微信群');
+  if (n0.telegram_token && n0.telegram_chat) parts.push('Telegram');
+  const badge = $('#notifyState');
+  if (badge) badge.textContent = parts.length ? '已配：' + parts.join(' / ') : '未配置 · 点开设置';
+  // 只在第一次填充表单，之后不再覆盖，避免每 15 秒刷新把正在输入的内容冲掉
+  if (!window._formInited) {
+    $('#interval').value = st.interval_minutes;
+    $('#jitter').value = st.jitter ? '1' : '0';
+    const n = st.notify || {};
+    KEYS.forEach(k=>{ if($('#n_'+k)) $('#n_'+k).value = n[k] || ''; });
+    if($('#n_clawbot_on')) $('#n_clawbot_on').checked = !!n.clawbot_on;
+    window._formInited = true;
+  }
+  $('#log').innerHTML = state.logs.map(l=>{
+    const t = new Date(l.ts*1000);
+    const p = n=>String(n).padStart(2,'0');
+    return `<div class="${l.level}">[${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}] ${esc(l.msg)}</div>`;
+  }).join('');
+}
+function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+async function load(){ state = await jget('/api/state'); render(); }
+
+async function addSub(){
+  const r = await jpost('/api/subs', {platform: $('#platform').value, input: $('#input').value, name: $('#nick').value});
+  toast(r.msg || (r.ok ? '已添加，正在建立基线' : '添加失败'));
+  if(r.ok){ $('#input').value=''; $('#nick').value=''; }
+  load();
+}
+async function delSub(id){ if(!confirm('删除这个订阅？')) return; await fetch('/api/subs/'+id,{method:'DELETE'}); load(); }
+async function toggle(id){ await jpost('/api/subs/'+id+'/toggle'); load(); }
+async function checkOne(id){ await jpost('/api/subs/'+id+'/check'); toast('已开始检查'); setTimeout(load, 3000); }
+async function checkAll(){ await jpost('/api/check'); toast('已开始检查全部'); setTimeout(load, 5000); }
+async function saveSettings(){
+  const notifyCfg = {};
+  KEYS.forEach(k=> notifyCfg[k] = ($('#n_'+k) ? $('#n_'+k).value.trim() : ''));
+  notifyCfg.clawbot_on = !!($('#n_clawbot_on') && $('#n_clawbot_on').checked);
+  const r = await jpost('/api/settings', {interval_minutes: parseInt($('#interval').value||10), jitter: $('#jitter').value==='1', notify: notifyCfg});
+  toast(r.ok ? '已保存' : '保存失败'); load();
+}
+async function testNotify(){
+  const r = await jpost('/api/test_notify');
+  toast(r.msg || '已发送'); load();
+}
+async function loginBrowser(){
+  const r = await jpost('/api/login');
+  toast(r.msg || '登录窗口已打开');
+}
+load(); setInterval(load, 15000);
+</script>
+</body>
+</html>

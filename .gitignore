@@ -1,0 +1,12 @@
+.venv/
+browser_profile/
+__pycache__/
+*.py[cod]
+*.log
+config.json
+data.db
+data.db-*
+.instance
+.login.pid
+.login_status
+.DS_Store
